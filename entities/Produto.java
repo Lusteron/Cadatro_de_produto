@@ -55,7 +55,7 @@ public class Produto {
     @Override
     public String toString() {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        return "Nome do produto: " + name + ", valor=" + valor + ", estoque=" + estoque + ", validade=" + sdf.format(validade)+ " valor total de: " + valorTotal();
+        return "Nome do produto: " + name + ", valor=" + valor + ", estoque=" + estoque + ", validade=" + sdf.format(validade)+ "e valor total de: " + valorTotal();
     }
 
 }
