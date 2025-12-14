@@ -9,12 +9,15 @@ import java.util.Locale;
 import java.util.Scanner;
 
 import entities.Cliente;
+import entities.Pedido;
 import entities.Produto;
 
 public class Program {
-    public static void main(String[] args) throws ParseException {
+    public static void main(String[] args) throws ParseException, InterruptedException  {
         Locale.setDefault(Locale.US);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        List<Cliente> clientes = new ArrayList<>();
+        List<Pedido> pedidos = new ArrayList<>();
         Scanner sc = new Scanner(System.in);
        
         System.err.println("====== Cadastro de produto ======");
@@ -131,11 +134,90 @@ public class Program {
 
                     System.err.println("Cliente " + cliente.getNome() + " cadastrado com sucesso!");
                     System.err.println();
-                    
+                    clientes.add(cliente);
                     break;
                 case 3:
-                    
+                    System.err.println();
+                    System.err.println("=== EFETUAR PEDIDO ===");
+
+                    if (clientes.isEmpty()) {
+                        System.err.println("NENHUM CLIENTE CADASTRADO!");
+                        System.err.println();
+                        Thread.sleep(2000); 
+                        continue;
+                    }
+
+                    if (itens.isEmpty()) {
+                        System.err.println("Nenhum produto cadastrado.");
+                        break;
+                    }
+
+                    // Listar clientes
+                    System.err.println("Clientes disponíveis:");
+                    for (int i = 0; i < clientes.size(); i++) {
+                        System.err.println((i + 1) + " - " + clientes.get(i).getNome());
+                    }
+
+                    System.err.print("Escolha o cliente: ");
+                    int clienteEscolhido = sc.nextInt() - 1;
+
+                    if (clienteEscolhido < 0 || clienteEscolhido >= clientes.size()) {
+                        System.err.println("Cliente inválido.");
+                        break;
+                    }
+
+                    Cliente clientePedido = clientes.get(clienteEscolhido);
+
+                    // Listar produtos
+                    System.err.println("\nProdutos disponíveis:");
+                    for (int i = 0; i < itens.size(); i++) {
+                        Produto p = itens.get(i);
+                        System.err.println(
+                            (i + 1) + " - " + p.getName() +
+                            " | R$ " + p.getValor() +
+                            " | Estoque: " + p.getEstoque()
+                        );
+                    }
+
+                    System.err.print("Escolha o produto: ");
+                    int produtoEscolhido = sc.nextInt() - 1;
+
+                    if (produtoEscolhido < 0 || produtoEscolhido >= itens.size()) {
+                        System.err.println("Produto inválido.");
+                        break;
+                    }
+
+                    Produto produtoPedido = itens.get(produtoEscolhido);
+
+                  
+                    System.err.print("Informe a quantidade: ");
+                    int qtd = sc.nextInt();
+
+                    //validar se o credito é suficiente para fazer o pedido
+
+                    if (produtoPedido.getValor() * qtd > clientePedido.getCredito()) {
+                        System.err.println("Crédito insuficiente para realizar o pedido! Por favor, escolha outro produto.");
+                        System.err.println();
+                        break;
+                    } else {
+                        double total = produtoPedido.getValor() * qtd;
+                        clientePedido.setCredito(clientePedido.getCredito() - total);
+                        if (qtd > produtoPedido.getEstoque()) {
+                            System.err.println("Estoque insuficiente.");
+                            break;
+                        }
+
+                        produtoPedido.setEstoque(produtoPedido.getEstoque() - qtd);
+
+                        Pedido pedido = new Pedido(clientePedido, produtoPedido, qtd);
+                        pedidos.add(pedido);
+
+                        System.err.println("Pedido realizado com sucesso!");
+                        System.err.println(pedido);
+                        System.err.println();
+                        }
                     break;
+
                 case 4:
                     opcaoMenu = false;
                     break;
@@ -147,12 +229,17 @@ public class Program {
             
             
         
-       
-        System.err.println("=== Lista de produtos cadastrados: ===");
-        for (Produto produto : itens) {
-            System.err.println(produto);
+        if (pedidos.isEmpty()) {
+            System.err.println("Nenhum pedido foi realizado :(");            
+        } else {
+            System.err.println("=== Lista de pedidos realizados ===");
+            for (Pedido pedido : pedidos) {
+            System.err.println(pedido);
         }
 
+        }
+
+       
         sc.close();
     }
 }
